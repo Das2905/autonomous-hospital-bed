@@ -1,0 +1,378 @@
+# Nav2 for the autonomous hospital bed (Nav2 1.3, Jazzy): nav2_bringup's nav2_params.yaml with
+#  * footprint = the bed outline + 3 cm (2.20 x 1.07 m), base_link, sim time;
+#  * AMCL: tight odometry noise for straight driving (the wheel odometry matched Gazebo to the mm) but more for
+#    turning (alpha1 0.2: the wheels slip ~1 deg per turn on the spot), 25 m LiDAR range, laser model sigma_hit
+#    12 cm / z_hit 0.85 / z_rand 0.15 over 180 beams (sharper made the filter overconfident and lose track),
+#    update every 10 cm / 0.1 rad, start pose = the map origin (the map frame is where the bed stood in the bed store when SLAM
+#    started);
+#  * planner: Smac Lattice with the diff-drive primitives (turn on the spot allowed), the whole footprint
+#    collision-checked, turning on the spot made cheap (rotation_penalty 0.5: else it loops a 2.2 m bed through
+#    0.5 m arcs to change heading); unknown space is not driven (the exits lead outside). Nav2 drives the corridors; the doors
+#    themselves (16 cm a side) are passed by task/door_pass.py on the LiDAR; a keep-out filter (maps/keepout.pgm)
+#    closes every room to the planner, so a room with two doors is never a shortcut;
+#  * controller: Regulated Pure Pursuit: 0.8 m/s, slows near walls and in curves, turns on the spot when the path is
+#    more than 0.4 rad (23 deg) off the heading. 0.2 rad made it stop and turn on every 20 cm re-plan towards the
+#    corridor's centre (speed swung 0.3 <-> 0.8 m/s); 45 deg left it facing a wall near a goal, where every arc it
+#    tried was a "collision ahead" (5 min stuck). With the 2 s look-ahead a re-plan must move the path 0.68 m to trip it,
+#    stops when the footprint would hit something within 1.5 s;
+#  * velocity smoother at the patient comfort limits (0.35 m/s^2, 0.6 rad/s, 0.6 rad/s^2), behaviours slow too;
+#  * people and obstacles: the controller takes /speed_limit from task/people_guard.py (walking pace near people
+#    seen by the camera); the collision monitor (after the smoother, so it may brake harder: 1.0 m/s^2 in the
+#    drive) holds the footprint 2 s clear of anything on the LiDAR; behaviour tree config/bt_hospital.xml replans
+#    at 1 Hz and, when blocked, waits instead of spinning or backing up.
+# SMAC_PRIMITIVES is replaced by launch/navigation.launch.py with nav2_smac_planner's sample_primitives folder,
+# CONFIG_DIR with this folder.
+# Generated once from the stock file, then kept by hand.
+amcl:
+  ros__parameters:
+    alpha1: 0.2
+    alpha2: 0.05
+    alpha3: 0.05
+    alpha4: 0.05
+    alpha5: 0.2
+    base_frame_id: base_link
+    beam_skip_distance: 0.5
+    beam_skip_error_threshold: 0.9
+    beam_skip_threshold: 0.3
+    do_beamskip: false
+    global_frame_id: map
+    lambda_short: 0.1
+    laser_likelihood_max_dist: 1.0
+    laser_max_range: 25.0
+    laser_min_range: -1.0
+    laser_model_type: likelihood_field
+    max_beams: 180
+    max_particles: 3000
+    min_particles: 500
+    odom_frame_id: odom
+    pf_err: 0.05
+    pf_z: 0.99
+    recovery_alpha_fast: 0.0
+    recovery_alpha_slow: 0.0
+    resample_interval: 1
+    robot_model_type: nav2_amcl::DifferentialMotionModel
+    save_pose_rate: 0.5
+    sigma_hit: 0.12
+    tf_broadcast: true
+    transform_tolerance: 1.0
+    update_min_a: 0.1
+    update_min_d: 0.1
+    z_hit: 0.85
+    z_max: 0.05
+    z_rand: 0.15
+    z_short: 0.05
+    scan_topic: scan
+    use_sim_time: true
+    set_initial_pose: true
+    initial_pose: {x: 0.0, y: 0.0, z: 0.0, yaw: 0.0}
+bt_navigator:
+  ros__parameters:
+    global_frame: map
+    robot_base_frame: base_link
+    odom_topic: /odom
+    bt_loop_duration: 10
+    default_server_timeout: 20
+    wait_for_service_timeout: 1000
+    action_server_result_timeout: 900.0
+    navigators: [navigate_to_pose, navigate_through_poses]
+    default_nav_to_pose_bt_xml: CONFIG_DIR/bt_hospital.xml
+    navigate_to_pose: {plugin: 'nav2_bt_navigator::NavigateToPoseNavigator'}
+    navigate_through_poses: {plugin: 'nav2_bt_navigator::NavigateThroughPosesNavigator'}
+    error_code_names: [compute_path_error_code, follow_path_error_code]
+    use_sim_time: true
+controller_server:
+  ros__parameters:
+    controller_frequency: 20.0
+    costmap_update_timeout: 0.3
+    min_x_velocity_threshold: 0.001
+    min_y_velocity_threshold: 0.5
+    min_theta_velocity_threshold: 0.001
+    failure_tolerance: 0.3
+    progress_checker_plugins: [progress_checker]
+    goal_checker_plugins: [general_goal_checker]
+    controller_plugins: [FollowPath]
+    use_realtime_priority: false
+    progress_checker: {plugin: 'nav2_controller::SimpleProgressChecker', required_movement_radius: 0.3, movement_time_allowance: 20.0}
+    general_goal_checker: {stateful: true, plugin: 'nav2_controller::SimpleGoalChecker', xy_goal_tolerance: 0.15, yaw_goal_tolerance: 0.1}
+    FollowPath: {plugin: 'nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController', desired_linear_vel: 0.8,
+      lookahead_dist: 1.0, min_lookahead_dist: 0.6, max_lookahead_dist: 2.0, lookahead_time: 2.0, use_velocity_scaled_lookahead_dist: true,
+      transform_tolerance: 0.2, min_approach_linear_velocity: 0.1, approach_velocity_scaling_dist: 1.2, use_collision_detection: true,
+      max_allowed_time_to_collision_up_to_carrot: 1.5, use_regulated_linear_velocity_scaling: true, regulated_linear_scaling_min_radius: 1.5,
+      regulated_linear_scaling_min_speed: 0.15, use_cost_regulated_linear_velocity_scaling: true, cost_scaling_dist: 0.5,
+      cost_scaling_gain: 1.0, inflation_cost_scaling_factor: 3.0, use_fixed_curvature_lookahead: false, curvature_lookahead_dist: 1.0,
+      use_rotate_to_heading: true, rotate_to_heading_min_angle: 0.4, rotate_to_heading_angular_vel: 0.5, max_angular_accel: 0.6,
+      allow_reversing: false, max_robot_pose_search_dist: 10.0, interpolate_curvature_after_goal: false, use_cancel_deceleration: true,
+      cancel_deceleration: 0.35}
+    use_sim_time: true
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      update_frequency: 5.0
+      publish_frequency: 2.0
+      global_frame: odom
+      robot_base_frame: base_link
+      rolling_window: true
+      width: 8
+      height: 8
+      resolution: 0.05
+      plugins: [obstacle_layer, depth_layer, inflation_layer]
+      inflation_layer: {plugin: 'nav2_costmap_2d::InflationLayer', cost_scaling_factor: 3.0, inflation_radius: 1.0}
+      always_send_full_costmap: true
+      use_sim_time: true
+      footprint: '[[1.100, 0.535], [1.100, -0.535], [-1.100, -0.535], [-1.100, 0.535]]'
+      obstacle_layer:
+        plugin: nav2_costmap_2d::ObstacleLayer
+        enabled: true
+        observation_sources: scan people
+        scan: {topic: /scan, max_obstacle_height: 2.0, clearing: true, marking: true, data_type: LaserScan, raytrace_max_range: 8.0,
+          obstacle_max_range: 6.0}
+        # people (task/people_guard.py): rings 0.5 m around them, marking only; the LiDAR's ray tracing clears them
+        people: {topic: /people/cloud, data_type: PointCloud2, marking: true, clearing: false, min_obstacle_height: 0.0,
+          max_obstacle_height: 2.0, obstacle_max_range: 200.0, obstacle_min_range: 0.0}
+      # depth_layer (task/people_guard.py, the depth camera): obstacles 5 cm - 1.5 m up, which the LiDARs' single
+      # plane (0.396 m) misses: a parked bed (chassis below it, frame and mattress above it), a wheelchair's footrest
+      # and seat, a handrail. A layer of its own: in obstacle_layer the LiDAR's rays, passing over / under them, would
+      # clear them as soon as the camera looks away (the bed beside them). Cleared by the camera seeing the floor
+      # there (/obstacles/floor); people are left out of the cloud (their ring is in obstacle_layer).
+      depth_layer:
+        plugin: nav2_costmap_2d::ObstacleLayer
+        enabled: true
+        observation_sources: depth floor
+        depth: {topic: /obstacles/depth, data_type: PointCloud2, marking: true, clearing: false, min_obstacle_height: 0.0,
+          max_obstacle_height: 2.0, obstacle_max_range: 5.0, obstacle_min_range: 0.0}
+        floor: {topic: /obstacles/floor, data_type: PointCloud2, marking: false, clearing: true, min_obstacle_height: -0.5,
+          max_obstacle_height: 2.0, raytrace_max_range: 6.0, raytrace_min_range: 0.0}
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      # rooms are off limits to Nav2 (maps/keepout.pgm, task/make_keepout.py): door_pass.py enters and leaves them
+      filters: [keepout_filter]
+      keepout_filter: {plugin: 'nav2_costmap_2d::KeepoutFilter', enabled: true, filter_info_topic: /costmap_filter_info}
+      update_frequency: 2.0
+      publish_frequency: 1.0
+      global_frame: map
+      robot_base_frame: base_link
+      resolution: 0.05
+      track_unknown_space: true
+      plugins: [static_layer, obstacle_layer, depth_layer, inflation_layer]
+      obstacle_layer:
+        plugin: nav2_costmap_2d::ObstacleLayer
+        enabled: true
+        observation_sources: scan people
+        scan: {topic: /scan, max_obstacle_height: 2.0, clearing: true, marking: true, data_type: LaserScan, raytrace_max_range: 10.0,
+          raytrace_min_range: 0.0, obstacle_max_range: 8.0, obstacle_min_range: 0.0}
+        # people (task/people_guard.py): rings 0.5 m around them, marking only; the LiDAR's ray tracing clears them
+        people: {topic: /people/cloud, data_type: PointCloud2, marking: true, clearing: false, min_obstacle_height: 0.0,
+          max_obstacle_height: 2.0, obstacle_max_range: 200.0, obstacle_min_range: 0.0}
+      # depth_layer (task/people_guard.py, the depth camera): obstacles 5 cm - 1.5 m up, which the LiDARs' single
+      # plane (0.396 m) misses: a parked bed (chassis below it, frame and mattress above it), a wheelchair's footrest
+      # and seat, a handrail. A layer of its own: in obstacle_layer the LiDAR's rays, passing over / under them, would
+      # clear them as soon as the camera looks away (the bed beside them). Cleared by the camera seeing the floor
+      # there (/obstacles/floor); people are left out of the cloud (their ring is in obstacle_layer).
+      depth_layer:
+        plugin: nav2_costmap_2d::ObstacleLayer
+        enabled: true
+        observation_sources: depth floor
+        depth: {topic: /obstacles/depth, data_type: PointCloud2, marking: true, clearing: false, min_obstacle_height: 0.0,
+          max_obstacle_height: 2.0, obstacle_max_range: 5.0, obstacle_min_range: 0.0}
+        floor: {topic: /obstacles/floor, data_type: PointCloud2, marking: false, clearing: true, min_obstacle_height: -0.5,
+          max_obstacle_height: 2.0, raytrace_max_range: 6.0, raytrace_min_range: 0.0}
+      static_layer: {plugin: 'nav2_costmap_2d::StaticLayer', map_subscribe_transient_local: true}
+      # the wall cost reaches across half a corridor (3.2 m), so the cheapest way is the corridor's centre line: the
+      # bed drives in the middle and swings wide round corners. With 1.3 m the middle 3.4 m cost nothing and the plans
+      # ran up to 1.7 m off centre (shortest line, inside of the corners). Slope 2.0, not a gentler 1.0: just as
+      # central (cost ~1 on the centre line, ~24 1.5 m off it), but a gap 0.2 m wider costs half as much, so the plan
+      # takes the wider way round a wheelchair (whose footrest the LiDAR does not see). The local costmap keeps
+      # 1.0 / 3.0 (RPP's slow-down near walls).
+      inflation_layer: {plugin: 'nav2_costmap_2d::InflationLayer', cost_scaling_factor: 2.0, inflation_radius: 3.3}
+      always_send_full_costmap: true
+      use_sim_time: true
+      footprint: '[[1.100, 0.535], [1.100, -0.535], [-1.100, -0.535], [-1.100, 0.535]]'
+map_saver:
+  ros__parameters: {save_map_timeout: 5.0, free_thresh_default: 0.25, occupied_thresh_default: 0.65, map_subscribe_transient_local: true,
+    use_sim_time: true}
+planner_server:
+  ros__parameters:
+    expected_planner_frequency: 20.0
+    planner_plugins: [GridBased]
+    costmap_update_timeout: 1.0
+    GridBased:
+      plugin: nav2_smac_planner::SmacPlannerLattice
+      allow_unknown: false
+      tolerance: 0.25
+      max_iterations: 1000000
+      max_on_approach_iterations: 1000
+      max_planning_time: 5.0
+      analytic_expansion_ratio: 3.5
+      analytic_expansion_max_length: 3.0
+      analytic_expansion_max_cost: 200.0
+      analytic_expansion_max_cost_override: false
+      lattice_filepath: SMAC_PRIMITIVES/5cm_resolution/0.5m_turning_radius/diff/output.json
+      reverse_penalty: 2.0
+      change_penalty: 0.05
+      non_straight_penalty: 1.05
+      cost_penalty: 2.0
+      rotation_penalty: 0.5
+      retrospective_penalty: 0.015
+      lookup_table_size: 20.0
+      cache_obstacle_heuristic: true
+      allow_reverse_expansion: false
+      smooth_path: true
+      smoother: {max_iterations: 1000, w_smooth: 0.3, w_data: 0.2, tolerance: 1.0e-10, do_refinement: true, refinement_num: 2}
+    use_sim_time: true
+smoother_server:
+  ros__parameters:
+    smoother_plugins: [simple_smoother]
+    simple_smoother: {plugin: 'nav2_smoother::SimpleSmoother', tolerance: 1.0e-10, max_its: 1000, do_refinement: true}
+    use_sim_time: true
+behavior_server:
+  ros__parameters:
+    local_costmap_topic: local_costmap/costmap_raw
+    global_costmap_topic: global_costmap/costmap_raw
+    local_footprint_topic: local_costmap/published_footprint
+    global_footprint_topic: global_costmap/published_footprint
+    cycle_frequency: 10.0
+    behavior_plugins: [spin, backup, drive_on_heading, assisted_teleop, wait]
+    spin: {plugin: 'nav2_behaviors::Spin'}
+    backup: {plugin: 'nav2_behaviors::BackUp'}
+    drive_on_heading: {plugin: 'nav2_behaviors::DriveOnHeading'}
+    wait: {plugin: 'nav2_behaviors::Wait'}
+    assisted_teleop: {plugin: 'nav2_behaviors::AssistedTeleop'}
+    local_frame: odom
+    global_frame: map
+    robot_base_frame: base_link
+    transform_tolerance: 0.1
+    simulate_ahead_time: 2.0
+    max_rotational_vel: 0.5
+    min_rotational_vel: 0.2
+    rotational_acc_lim: 0.6
+    use_sim_time: true
+waypoint_follower:
+  ros__parameters:
+    loop_rate: 20
+    stop_on_failure: false
+    action_server_result_timeout: 900.0
+    waypoint_task_executor_plugin: wait_at_waypoint
+    wait_at_waypoint: {plugin: 'nav2_waypoint_follower::WaitAtWaypoint', enabled: true, waypoint_pause_duration: 200}
+    use_sim_time: true
+velocity_smoother:
+  ros__parameters:
+    smoothing_frequency: 20.0
+    scale_velocities: false
+    feedback: OPEN_LOOP
+    max_velocity: [0.8, 0.0, 0.6]
+    min_velocity: [-0.2, 0.0, -0.6]
+    max_accel: [0.35, 0.0, 0.6]
+    max_decel: [-0.35, 0.0, -0.6]
+    odom_topic: odom
+    odom_duration: 0.1
+    deadband_velocity: [0.0, 0.0, 0.0]
+    velocity_timeout: 1.0
+    use_sim_time: true
+collision_monitor:
+  ros__parameters:
+    base_frame_id: base_link
+    odom_frame_id: odom
+    cmd_vel_in_topic: cmd_vel_smoothed
+    cmd_vel_out_topic: cmd_vel
+    state_topic: collision_monitor_state
+    transform_tolerance: 0.2
+    source_timeout: 1.0
+    base_shift_correction: true
+    stop_pub_timeout: 2.0
+    # StopZone: velocity polygons (the sub-polygon follows the commanded velocity): a stop zone in front of the foot
+    # end when driving forward (0.9 m fast, 0.35 m slow, 0.12 m crawling), behind the head end when backing (0.8 m,
+    # narrowing to +-0.35 m so a door jamb 1.8 m behind the centre stays out at a few degrees off the axis; 0.35 m
+    # crawling: backing out of a room the camera looks into the room, only the LiDAR sees the corridor), a 1.55 m
+    # circle when turning on the spot (the corners sweep 1.18 m; turns are made in corridors, walls >= 2.5 m away); +-0.55 m wide so
+    # 1.36 m door jambs (+-0.68 m) do not stop a door pass. 2 LiDAR points are enough (a person's legs).
+    # FootprintApproach slows the bed so that nothing is closer than 2 s ahead.
+    # PeopleZone: only the people cloud (task/people_guard.py: seen by the camera and followed on the LiDAR, or leg-sized
+    # clusters off the map near the bed on the LiDAR alone, once they have moved): the outline + 0.3 m all round,
+    # turning or straight, so a swinging corner stays >~0.5 m off anyone; door frames are not in that cloud, so door
+    # passes never stop for it.
+    polygons: [StopZone, TurnZone, PeopleZone, FootprintApproach]
+    # TurnZone: the 1.55 m circle when turning on the spot (the corners sweep 1.18 m), on the LiDAR only. With the
+    # people rings in it as well, steering round someone standing 1 m beside the bed (the planner's path bends, the
+    # controller turns at low speed) hit the 0.5 m ring and the bed stopped and started again 14 times in 6 s; the
+    # rings are for PeopleZone (outline + 0.3 m), the circle is for what the corners would really hit. 'idle' covers
+    # every other velocity with a speck inside the bed (no scan points there): a velocity polygon that matches no
+    # sub-polygon keeps its last shape, and the circle left over from a turn stopped the bed in a doorway for good.
+    TurnZone:
+      type: velocity_polygon
+      action_type: stop
+      min_points: 2
+      visualize: true
+      polygon_pub_topic: turn_zone
+      enabled: true
+      holonomic: false
+      sources_names: [scan]
+      velocity_polygons: [turn_left, turn_right, idle]
+      turn_left: {points: '[[1.55, 0.00], [1.43, 0.59], [1.10, 1.10], [0.59, 1.43], [0.00, 1.55], [-0.59, 1.43], [-1.10, 1.10], [-1.43, 0.59], [-1.55, 0.00], [-1.43, -0.59], [-1.10, -1.10], [-0.59, -1.43], [-0.00, -1.55], [0.59, -1.43], [1.10, -1.10], [1.43, -0.59]]', linear_min: -0.12, linear_max: 0.12, theta_min: 0.1, theta_max: 1.0}
+      turn_right: {points: '[[1.55, 0.00], [1.43, 0.59], [1.10, 1.10], [0.59, 1.43], [0.00, 1.55], [-0.59, 1.43], [-1.10, 1.10], [-1.43, 0.59], [-1.55, 0.00], [-1.43, -0.59], [-1.10, -1.10], [-0.59, -1.43], [-0.00, -1.55], [0.59, -1.43], [1.10, -1.10], [1.43, -0.59]]', linear_min: -0.12, linear_max: 0.12, theta_min: -1.0, theta_max: -0.1}
+      idle: {points: '[[0.05, 0.0], [0.0, 0.05], [-0.05, 0.0], [0.0, -0.05]]', linear_min: -1.1, linear_max: 1.1, theta_min: -1.0, theta_max: 1.0}
+    PeopleZone:
+      type: velocity_polygon
+      action_type: stop
+      min_points: 2
+      visualize: true
+      polygon_pub_topic: people_zone
+      enabled: true
+      holonomic: false
+      sources_names: [people]
+      velocity_polygons: [turning_left, turning_right, straight]
+      turning_left: {points: '[[1.37, 0.80], [1.37, -0.80], [-1.37, -0.80], [-1.37, 0.80]]', linear_min: -0.4, linear_max: 1.1, theta_min: 0.05, theta_max: 1.0}
+      turning_right: {points: '[[1.37, 0.80], [1.37, -0.80], [-1.37, -0.80], [-1.37, 0.80]]', linear_min: -0.4, linear_max: 1.1, theta_min: -1.0, theta_max: -0.05}
+      # straight: the same box. Nav2 keeps a velocity_polygon's last shape when no sub-polygon covers the velocity
+      # (and warns every cycle): with turning only, the turning box stayed on after the first turn anyway
+      straight: {points: '[[1.37, 0.80], [1.37, -0.80], [-1.37, -0.80], [-1.37, 0.80]]', linear_min: -0.4, linear_max: 1.1, theta_min: -0.05, theta_max: 0.05}
+    StopZone:
+      type: velocity_polygon
+      action_type: stop
+      min_points: 2
+      visualize: true
+      polygon_pub_topic: stop_zone
+      enabled: true
+      holonomic: false
+      velocity_polygons: [curve_left, curve_right, crawl, slow, fast, back_crawl, back]
+      # curving forward: the rear swings out on the outside of the turn (a long bed turning about its middle)
+      curve_left: {points: '[[1.67, 0.60], [1.67, -0.60], [-0.20, -0.60], [-0.20, -0.85], [-1.20, -0.85], [-1.20, 0.60]]', linear_min: 0.12, linear_max: 1.1, theta_min: 0.15, theta_max: 1.0}
+      curve_right: {points: '[[1.67, -0.60], [1.67, 0.60], [-0.20, 0.60], [-0.20, 0.85], [-1.20, 0.85], [-1.20, -0.60]]', linear_min: 0.12, linear_max: 1.1, theta_min: -1.0, theta_max: -0.15}
+      crawl: {points: '[[1.19, 0.55], [1.19, -0.55], [-1.07, -0.55], [-1.07, 0.55]]', linear_min: 0.0, linear_max: 0.12, theta_min: -1.0, theta_max: 1.0}
+      slow: {points: '[[1.42, 0.55], [1.42, -0.55], [-1.07, -0.55], [-1.07, 0.55]]', linear_min: 0.12, linear_max: 0.35, theta_min: -1.0, theta_max: 1.0}
+      fast: {points: '[[1.97, 0.60], [1.97, -0.60], [-1.07, -0.60], [-1.07, 0.60]]', linear_min: 0.35, linear_max: 1.1, theta_min: -1.0, theta_max: 1.0}
+      back_crawl: {points: '[[1.07, 0.55], [1.07, -0.55], [-1.42, -0.55], [-1.42, 0.55]]', linear_min: -0.12, linear_max: 0.0, theta_min: -1.0, theta_max: 1.0}
+      back: {points: '[[1.07, 0.55], [1.07, -0.55], [-1.42, -0.55], [-1.87, -0.35], [-1.87, 0.35], [-1.42, 0.55]]', linear_min: -0.4, linear_max: -0.12, theta_min: -1.0, theta_max: 1.0}
+    FootprintApproach: {type: polygon, action_type: approach, footprint_topic: /local_costmap/published_footprint, time_before_collision: 2.0,
+      simulation_time_step: 0.1, min_points: 2, visualize: false, enabled: true}
+    # people: rings of points 0.5 m around every person (task/people_guard.py: camera, or the LiDAR alone near the bed)
+    observation_sources: [scan, people]
+    scan: {type: scan, topic: scan, min_height: 0.15, max_height: 2.0, enabled: true}
+    people: {type: pointcloud, topic: /people/cloud, min_height: 0.1, max_height: 2.0, enabled: true}
+    use_sim_time: true
+docking_server:
+  ros__parameters:
+    controller_frequency: 50.0
+    initial_perception_timeout: 5.0
+    wait_charge_timeout: 5.0
+    dock_approach_timeout: 30.0
+    undock_linear_tolerance: 0.05
+    undock_angular_tolerance: 0.1
+    max_retries: 3
+    base_frame: base_link
+    fixed_frame: odom
+    dock_backwards: false
+    dock_prestaging_tolerance: 0.5
+    dock_plugins: [simple_charging_dock]
+    simple_charging_dock: {plugin: 'opennav_docking::SimpleChargingDock', docking_threshold: 0.05, staging_x_offset: -0.7,
+      use_external_detection_pose: true, use_battery_status: false, use_stall_detection: false, external_detection_timeout: 1.0,
+      external_detection_translation_x: -0.18, external_detection_translation_y: 0.0, external_detection_rotation_roll: -1.57,
+      external_detection_rotation_pitch: -1.57, external_detection_rotation_yaw: 0.0, filter_coef: 0.1}
+    controller: {k_phi: 3.0, k_delta: 2.0, v_linear_min: 0.15, v_linear_max: 0.15, use_collision_detection: true, costmap_topic: local_costmap/costmap_raw,
+      footprint_topic: local_costmap/published_footprint, transform_tolerance: 0.1, projection_time: 5.0, simulation_step: 0.1,
+      dock_collision_threshold: 0.3}
+    use_sim_time: true
+loopback_simulator:
+  ros__parameters: {base_frame_id: base_link, odom_frame_id: odom, map_frame_id: map, scan_frame_id: base_scan, update_duration: 0.02,
+    scan_range_min: 0.05, scan_range_max: 30.0, scan_angle_min: -3.1415, scan_angle_max: 3.1415, scan_angle_increment: 0.02617,
+    scan_use_inf: true, use_sim_time: true}

@@ -1,0 +1,31 @@
+# ROS 2 Jazzy (RoboStack) + Nav2 + SLAM Toolbox + Gazebo Harmonic for the autonomous hospital bed.
+# Everything (Gazebo included) comes from this one environment.
+#   pixi install            (project-local: delete .pixi/ to remove it)
+#   pixi run <command>      or   ./run.sh <command>
+[workspace]
+name = "hospital-bed"
+channels = ["robostack-jazzy", "conda-forge"]
+platforms = ["osx-arm64"]
+
+[dependencies]
+python = "3.12.*"
+ros-jazzy-ros-base = "*"
+ros-jazzy-xacro = "*"
+ros-jazzy-robot-state-publisher = "*"
+ros-jazzy-ros-gz = "*"
+ros-jazzy-rviz2 = "*"
+ros-jazzy-nav2-bringup = "*"
+ros-jazzy-nav2-collision-monitor = "*"
+ros-jazzy-nav2-mppi-controller = "*"
+ros-jazzy-nav2-smac-planner = "*"
+ros-jazzy-slam-toolbox = "*"
+ros-jazzy-apriltag-ros = "*"
+ros-jazzy-laser-filters = "*"
+ros-jazzy-pointcloud-to-laserscan = "*"
+ros-jazzy-vision-msgs = "*"
+ros-jazzy-tf-transformations = "*"
+colcon-common-extensions = "*"
+numpy = "*"
+scipy = "*"
+py-opencv = "*"
+pillow = "*"

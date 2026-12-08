@@ -1,0 +1,48 @@
+# Python environments and caches
+.venv*/
+__pycache__/
+*.pyc
+
+# ROS 2: pixi environment and colcon build output
+.pixi/
+ws/build/
+ws/install/
+ws/log/
+
+# Source CAD (large; the exported meshes and data in cad/ are committed)
+*.step
+*.STEP
+*.stp
+
+# Generated: Gazebo models, maps from test runs, run outputs, datasets, training runs, videos
+out/
+runs/
+*.mp4
+
+# Editor settings (local)
+.vscode/
+
+# Local planning notes and AI coding assistants' local files
+PLANNING.md
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+**/CLAUDE.md
+.mcp.json
+AGENTS.md
+.github/copilot-instructions.md
+.github/instructions/
+.github/prompts/
+.github/chatmodes/
+.copilot/
+.vscode/mcp.json
+.specstory/
+
+# macOS
+.DS_Store
+
+# SLAM Toolbox pose graph (~100 MB; the map itself is maps/hospital.pgm + .yaml)
+maps/*_graph.*
+
+# YOLO weights (Ultralytics, AGPL-3.0): made by task/get_detector.sh, not committed
+/models/

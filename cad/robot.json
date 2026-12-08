@@ -1,0 +1,773 @@
+{
+ "origin_cad_mm": [
+  55500.0,
+  -6900.0,
+  130.0
+ ],
+ "foot_dir_cad": [
+  0.0,
+  -1.0
+ ],
+ "parts": [
+  {
+   "name": "Chassis",
+   "group": "DriveBase",
+   "colour": [
+    0.24,
+    0.26,
+    0.3
+   ],
+   "file": "Chassis.stl",
+   "min": [
+    -0.91,
+    -0.42,
+    0.14
+   ],
+   "max": [
+    0.91,
+    0.42,
+    0.32
+   ]
+  },
+  {
+   "name": "Bumper_R",
+   "group": "DriveBase",
+   "colour": [
+    0.1,
+    0.1,
+    0.12
+   ],
+   "file": "Bumper_R.stl",
+   "min": [
+    -0.93,
+    0.435,
+    0.175
+   ],
+   "max": [
+    0.93,
+    0.505,
+    0.245
+   ]
+  },
+  {
+   "name": "Bumper_L",
+   "group": "DriveBase",
+   "colour": [
+    0.1,
+    0.1,
+    0.12
+   ],
+   "file": "Bumper_L.stl",
+   "min": [
+    -0.93,
+    -0.505,
+    0.175
+   ],
+   "max": [
+    0.93,
+    -0.435,
+    0.245
+   ]
+  },
+  {
+   "name": "Bumper_Foot",
+   "group": "DriveBase",
+   "colour": [
+    0.1,
+    0.1,
+    0.12
+   ],
+   "file": "Bumper_Foot.stl",
+   "min": [
+    0.895,
+    -0.47,
+    0.175
+   ],
+   "max": [
+    0.965,
+    0.47,
+    0.245
+   ]
+  },
+  {
+   "name": "Bumper_Head",
+   "group": "DriveBase",
+   "colour": [
+    0.1,
+    0.1,
+    0.12
+   ],
+   "file": "Bumper_Head.stl",
+   "min": [
+    -0.965,
+    -0.47,
+    0.175
+   ],
+   "max": [
+    -0.895,
+    0.47,
+    0.245
+   ]
+  },
+  {
+   "name": "DriveWheel_L",
+   "group": "DriveBase",
+   "colour": [
+    0.12,
+    0.12,
+    0.14
+   ],
+   "file": "DriveWheel_L.stl",
+   "min": [
+    -0.13,
+    -0.45,
+    0.0
+   ],
+   "max": [
+    0.13,
+    -0.37,
+    0.26
+   ]
+  },
+  {
+   "name": "DriveHub_L",
+   "group": "DriveBase",
+   "colour": [
+    0.55,
+    0.56,
+    0.6
+   ],
+   "file": "DriveHub_L.stl",
+   "min": [
+    -0.06,
+    -0.452,
+    0.07
+   ],
+   "max": [
+    0.06,
+    -0.368,
+    0.19
+   ]
+  },
+  {
+   "name": "DriveWheel_R",
+   "group": "DriveBase",
+   "colour": [
+    0.12,
+    0.12,
+    0.14
+   ],
+   "file": "DriveWheel_R.stl",
+   "min": [
+    -0.13,
+    0.37,
+    0.0
+   ],
+   "max": [
+    0.13,
+    0.45,
+    0.26
+   ]
+  },
+  {
+   "name": "DriveHub_R",
+   "group": "DriveBase",
+   "colour": [
+    0.55,
+    0.56,
+    0.6
+   ],
+   "file": "DriveHub_R.stl",
+   "min": [
+    -0.06,
+    0.368,
+    0.07
+   ],
+   "max": [
+    0.06,
+    0.452,
+    0.19
+   ]
+  },
+  {
+   "name": "Swivel_FL",
+   "group": "Casters",
+   "colour": [
+    0.4,
+    0.42,
+    0.46
+   ],
+   "file": "Swivel_FL.stl",
+   "min": [
+    -0.802,
+    -0.402,
+    0.07
+   ],
+   "max": [
+    -0.718,
+    -0.318,
+    0.14
+   ]
+  },
+  {
+   "name": "CastWheel_FL",
+   "group": "Casters",
+   "colour": [
+    0.12,
+    0.12,
+    0.14
+   ],
+   "file": "CastWheel_FL.stl",
+   "min": [
+    -0.815,
+    -0.379,
+    0.0
+   ],
+   "max": [
+    -0.705,
+    -0.341,
+    0.11
+   ]
+  },
+  {
+   "name": "Swivel_FR",
+   "group": "Casters",
+   "colour": [
+    0.4,
+    0.42,
+    0.46
+   ],
+   "file": "Swivel_FR.stl",
+   "min": [
+    -0.802,
+    0.318,
+    0.07
+   ],
+   "max": [
+    -0.718,
+    0.402,
+    0.14
+   ]
+  },
+  {
+   "name": "CastWheel_FR",
+   "group": "Casters",
+   "colour": [
+    0.12,
+    0.12,
+    0.14
+   ],
+   "file": "CastWheel_FR.stl",
+   "min": [
+    -0.815,
+    0.341,
+    0.0
+   ],
+   "max": [
+    -0.705,
+    0.379,
+    0.11
+   ]
+  },
+  {
+   "name": "Swivel_RL",
+   "group": "Casters",
+   "colour": [
+    0.4,
+    0.42,
+    0.46
+   ],
+   "file": "Swivel_RL.stl",
+   "min": [
+    0.718,
+    -0.402,
+    0.07
+   ],
+   "max": [
+    0.802,
+    -0.318,
+    0.14
+   ]
+  },
+  {
+   "name": "CastWheel_RL",
+   "group": "Casters",
+   "colour": [
+    0.12,
+    0.12,
+    0.14
+   ],
+   "file": "CastWheel_RL.stl",
+   "min": [
+    0.705,
+    -0.379,
+    0.0
+   ],
+   "max": [
+    0.815,
+    -0.341,
+    0.11
+   ]
+  },
+  {
+   "name": "Swivel_RR",
+   "group": "Casters",
+   "colour": [
+    0.4,
+    0.42,
+    0.46
+   ],
+   "file": "Swivel_RR.stl",
+   "min": [
+    0.718,
+    0.318,
+    0.07
+   ],
+   "max": [
+    0.802,
+    0.402,
+    0.14
+   ]
+  },
+  {
+   "name": "CastWheel_RR",
+   "group": "Casters",
+   "colour": [
+    0.12,
+    0.12,
+    0.14
+   ],
+   "file": "CastWheel_RR.stl",
+   "min": [
+    0.705,
+    0.341,
+    0.0
+   ],
+   "max": [
+    0.815,
+    0.379,
+    0.11
+   ]
+  },
+  {
+   "name": "EStop",
+   "group": "DriveBase",
+   "colour": [
+    0.8,
+    0.12,
+    0.12
+   ],
+   "file": "EStop.stl",
+   "min": [
+    0.878,
+    0.408,
+    0.32
+   ],
+   "max": [
+    0.922,
+    0.452,
+    0.35
+   ]
+  },
+  {
+   "name": "EStopCap",
+   "group": "DriveBase",
+   "colour": [
+    0.8,
+    0.12,
+    0.12
+   ],
+   "file": "EStopCap.stl",
+   "min": [
+    0.874,
+    0.404,
+    0.35
+   ],
+   "max": [
+    0.926,
+    0.456,
+    0.358
+   ]
+  },
+  {
+   "name": "LiDARped_FL",
+   "group": "Sensors",
+   "colour": [
+    0.4,
+    0.42,
+    0.46
+   ],
+   "file": "LiDARped_FL.stl",
+   "min": [
+    -0.876,
+    -0.446,
+    0.32
+   ],
+   "max": [
+    -0.784,
+    -0.354,
+    0.36
+   ]
+  },
+  {
+   "name": "LiDAR_FL",
+   "group": "Sensors",
+   "colour": [
+    0.1,
+    0.1,
+    0.12
+   ],
+   "file": "LiDAR_FL.stl",
+   "min": [
+    -0.876,
+    -0.446,
+    0.36
+   ],
+   "max": [
+    -0.784,
+    -0.354,
+    0.432
+   ]
+  },
+  {
+   "name": "LiDARcap_FL",
+   "group": "Sensors",
+   "colour": [
+    0.3,
+    0.32,
+    0.36
+   ],
+   "file": "LiDARcap_FL.stl",
+   "min": [
+    -0.87,
+    -0.44,
+    0.432
+   ],
+   "max": [
+    -0.79,
+    -0.36,
+    0.444
+   ]
+  },
+  {
+   "name": "LiDARped_RR",
+   "group": "Sensors",
+   "colour": [
+    0.4,
+    0.42,
+    0.46
+   ],
+   "file": "LiDARped_RR.stl",
+   "min": [
+    0.784,
+    0.354,
+    0.32
+   ],
+   "max": [
+    0.876,
+    0.446,
+    0.36
+   ]
+  },
+  {
+   "name": "LiDAR_RR",
+   "group": "Sensors",
+   "colour": [
+    0.1,
+    0.1,
+    0.12
+   ],
+   "file": "LiDAR_RR.stl",
+   "min": [
+    0.784,
+    0.354,
+    0.36
+   ],
+   "max": [
+    0.876,
+    0.446,
+    0.432
+   ]
+  },
+  {
+   "name": "LiDARcap_RR",
+   "group": "Sensors",
+   "colour": [
+    0.3,
+    0.32,
+    0.36
+   ],
+   "file": "LiDARcap_RR.stl",
+   "min": [
+    0.79,
+    0.36,
+    0.432
+   ],
+   "max": [
+    0.87,
+    0.44,
+    0.444
+   ]
+  },
+  {
+   "name": "Column_H",
+   "group": "LiftColumns",
+   "colour": [
+    0.5,
+    0.52,
+    0.56
+   ],
+   "file": "Column_H.stl",
+   "min": [
+    -0.605,
+    -0.095,
+    0.32
+   ],
+   "max": [
+    -0.435,
+    0.095,
+    0.68
+   ]
+  },
+  {
+   "name": "Column_F",
+   "group": "LiftColumns",
+   "colour": [
+    0.5,
+    0.52,
+    0.56
+   ],
+   "file": "Column_F.stl",
+   "min": [
+    0.435,
+    -0.095,
+    0.32
+   ],
+   "max": [
+    0.605,
+    0.095,
+    0.68
+   ]
+  },
+  {
+   "name": "SeatPlatform",
+   "group": "Litter",
+   "colour": [
+    0.8,
+    0.82,
+    0.85
+   ],
+   "file": "SeatPlatform.stl",
+   "min": [
+    -0.33,
+    -0.45,
+    0.66
+   ],
+   "max": [
+    0.99,
+    0.45,
+    0.74
+   ]
+  },
+  {
+   "name": "Backrest_Panel",
+   "group": "Litter",
+   "colour": [
+    0.8,
+    0.82,
+    0.85
+   ],
+   "file": "Backrest_Panel.stl",
+   "min": [
+    -0.8203,
+    -0.45,
+    0.74
+   ],
+   "max": [
+    -0.2914,
+    0.45,
+    1.1973
+   ]
+  },
+  {
+   "name": "Cushion_Seat",
+   "group": "Mattress",
+   "colour": [
+    0.92,
+    0.93,
+    0.95
+   ],
+   "file": "Cushion_Seat.stl",
+   "min": [
+    -0.31,
+    -0.42,
+    0.74
+   ],
+   "max": [
+    0.97,
+    0.42,
+    0.86
+   ]
+  },
+  {
+   "name": "Cushion_Back",
+   "group": "Mattress",
+   "colour": [
+    0.92,
+    0.93,
+    0.95
+   ],
+   "file": "Cushion_Back.stl",
+   "min": [
+    -0.774,
+    -0.42,
+    0.7924
+   ],
+   "max": [
+    -0.2284,
+    0.42,
+    1.2752
+   ]
+  },
+  {
+   "name": "Rail_L_Foot",
+   "group": "SideRails",
+   "colour": [
+    0.72,
+    0.74,
+    0.8
+   ],
+   "file": "Rail_L_Foot.stl",
+   "min": [
+    0.343,
+    -0.485,
+    0.743
+   ],
+   "max": [
+    0.997,
+    -0.451,
+    0.922
+   ]
+  },
+  {
+   "name": "Rail_L_Mid",
+   "group": "SideRails",
+   "colour": [
+    0.72,
+    0.74,
+    0.8
+   ],
+   "file": "Rail_L_Mid.stl",
+   "min": [
+    -0.317,
+    -0.485,
+    0.743
+   ],
+   "max": [
+    0.337,
+    -0.451,
+    0.922
+   ]
+  },
+  {
+   "name": "Rail_R_Foot",
+   "group": "SideRails",
+   "colour": [
+    0.72,
+    0.74,
+    0.8
+   ],
+   "file": "Rail_R_Foot.stl",
+   "min": [
+    0.343,
+    0.451,
+    0.743
+   ],
+   "max": [
+    0.997,
+    0.485,
+    0.922
+   ]
+  },
+  {
+   "name": "Rail_R_Mid",
+   "group": "SideRails",
+   "colour": [
+    0.72,
+    0.74,
+    0.8
+   ],
+   "file": "Rail_R_Mid.stl",
+   "min": [
+    -0.317,
+    0.451,
+    0.743
+   ],
+   "max": [
+    0.337,
+    0.485,
+    0.922
+   ]
+  },
+  {
+   "name": "Footboard",
+   "group": "EndBoards",
+   "colour": [
+    0.3,
+    0.55,
+    0.62
+   ],
+   "file": "Footboard.stl",
+   "min": [
+    0.99,
+    -0.47,
+    0.74
+   ],
+   "max": [
+    1.07,
+    0.47,
+    1.12
+   ]
+  },
+  {
+   "name": "Footboard_Grab",
+   "group": "EndBoards",
+   "colour": [
+    0.72,
+    0.74,
+    0.8
+   ],
+   "file": "Footboard_Grab.stl",
+   "min": [
+    1.01,
+    -0.36,
+    1.11
+   ],
+   "max": [
+    1.05,
+    0.36,
+    1.15
+   ]
+  },
+  {
+   "name": "Headboard",
+   "group": "EndBoards",
+   "colour": [
+    0.3,
+    0.55,
+    0.62
+   ],
+   "file": "Headboard.stl",
+   "min": [
+    -1.07,
+    -0.47,
+    0.74
+   ],
+   "max": [
+    -0.99,
+    0.47,
+    1.17
+   ]
+  }
+ ]
+}

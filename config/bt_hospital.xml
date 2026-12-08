@@ -1,0 +1,33 @@
+<!--
+  Navigation behaviour tree of the hospital bed (Nav2 Jazzy, BT.CPP v4). Like Nav2's
+  navigate_to_pose_w_replanning_and_recovery.xml (replans the global path at 1 Hz, so a standing person, a parked
+  wheelchair or bed in the corridor is planned around as soon as the LiDAR has it in the global costmap), but the
+  recoveries never move the bed blindly: no Spin (a 2.2 m bed turning among people) and no BackUp (nothing looks
+  behind the head end but the rear LiDAR). When the path is blocked (RPP "collision ahead", collision monitor
+  holding, no progress) the bed WAITS 3 s, clears the local costmap and tries again: people walk on; up to 30 times
+  (1.5-2 min), then the mission manager decides.
+-->
+<root BTCPP_format="4" main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <RecoveryNode number_of_retries="30" name="NavigateRecovery">
+      <PipelineSequence name="NavigateWithReplanning">
+        <ControllerSelector selected_controller="{selected_controller}" default_controller="FollowPath" topic_name="controller_selector"/>
+        <PlannerSelector selected_planner="{selected_planner}" default_planner="GridBased" topic_name="planner_selector"/>
+        <RateController hz="1.0">
+          <RecoveryNode number_of_retries="1" name="ComputePathToPose">
+            <ComputePathToPose goal="{goal}" path="{path}" planner_id="{selected_planner}" error_code_id="{compute_path_error_code}"/>
+            <ClearEntireCostmap name="ClearGlobalCostmap-Context" service_name="global_costmap/clear_entirely_global_costmap"/>
+          </RecoveryNode>
+        </RateController>
+        <FollowPath path="{path}" controller_id="{selected_controller}" error_code_id="{follow_path_error_code}"/>
+      </PipelineSequence>
+      <ReactiveFallback name="RecoveryFallback">
+        <GoalUpdated/>
+        <Sequence name="WaitAndRetry">
+          <Wait wait_duration="3.0"/>
+          <ClearEntireCostmap name="ClearLocalCostmap-Subtree" service_name="local_costmap/clear_entirely_local_costmap"/>
+        </Sequence>
+      </ReactiveFallback>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>
