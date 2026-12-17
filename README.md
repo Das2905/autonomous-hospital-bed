@@ -1,11 +1,12 @@
-# Autonomous Hospital Bed: Patient Transport with ROS 2, LiDAR Navigation and Computer Vision
+# Autonomous hospital bed · Navigation through narrow doors
 
-**A hospital bed that drives itself takes a patient from their room to an MRI, CT, X-ray or ultrasound examination
-and returns to the bed store. It finds its way along the corridors on a LiDAR map and drives through 1.4 m doors by
-looking at the door frame. Before it enters any room, it checks the sign beside the door. It slows down for people,
-stops for anything in its way, and waits for someone standing in a doorway.**
-Simulated end to end in a hospital imaging department in **Gazebo Harmonic**, navigated by **Nav2** over **ROS 2
-Jazzy**. The hospital and the bed come from my own CAD model.
+**The bed completed eight simulated transports, entered 24 rooms and never entered the wrong room.** I also injected two wrong-door navigation faults. Both times it read the AprilTag beside the door and refused entry.
+
+I built the Gazebo environment from my bed and hospital CAD models. Nav2 plans the corridor route, then a LiDAR routine aligns the bed with the 1.4 m doorway. A camera and LiDAR track people along the route. Parking error ranged from 7 to 9 cm.
+
+The linked chassis study covers frame sizing, lift and drive selection. The results below measure navigation in simulation.
+
+[Results](#results) · [How it works](#how-it-works) · [Run it](#run-it) · [Mechanical design](https://das2905.github.io/projects/hospital-bed.html) · [Robotics](https://das2905.github.io/projects/hospital-bed-navigation.html) · [All projects](https://github.com/Das2905)
 
 ![ROS 2 Jazzy](https://img.shields.io/badge/ROS_2-Jazzy-22314E?logo=ros)
 ![Nav2](https://img.shields.io/badge/Nav2-1.3-1A73E8)
