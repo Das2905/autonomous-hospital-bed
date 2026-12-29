@@ -4,9 +4,11 @@
 
 I built the Gazebo environment from my bed and hospital CAD models. Nav2 plans the corridor route, then a LiDAR routine aligns the bed with the 1.4 m doorway. A camera and LiDAR track people along the route. Parking error ranged from 7 to 9 cm.
 
-During my mechatronics internship (August–October 2024), I built a digital twin from Siemens NX and Teamcenter CAD. It completed 19 of 20 simulated runs through six or more doorways. The eight transports below are a separate ROS 2 evaluation.
+I developed this project during my mechatronics internship (August–October 2024). I built a digital twin from Siemens NX and Teamcenter CAD, which completed 19 of 20 simulated runs through six or more doorways. I also built the ROS 2 navigation system for the bed's patient transports.
 
-In the linked chassis study, changing the frame sections reduced calculated mass by 9.3 kg to 28.8 kg. The FEA safety factor was 7.38.
+The system completed eight of eight simulated transports during the internship. I repeated the evaluation in December 2026, and the logged results below come from that re-run.
+
+The mechanical design was part of the same internship. Changing the frame sections reduced the calculated chassis mass by 9.3 kg to 28.8 kg, with an FEA safety factor of 7.38. A larger lift spindle raised the calculated buckling safety factor from 1.6 to 5.2.
 
 [Results](#results) · [How it works](#how-it-works) · [Run it](#run-it) · [Mechanical design](https://das2905.github.io/projects/hospital-bed.html) · [Robotics](https://das2905.github.io/projects/hospital-bed-navigation.html) · [All projects](https://github.com/Das2905)
 
